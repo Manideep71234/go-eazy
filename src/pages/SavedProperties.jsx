@@ -15,35 +15,28 @@ export const SavedProperties = () => {
   const [favProps, setFavProps] = useState([])
   const [loading, setLoading] = useState(true)
 
-  useEffect(() => {
-    if (user) {
-      loadProperties()
-    }
-  }, [user, favorites]) // React to changes in favorites list
-
-  const loadProperties = async () => {
+  const loadProperties = React.useCallback(async () => {
     if (!user) return
     
-    // Only set loading if we don't have any data yet
-    if (favProps.length === 0) {
-      setLoading(true)
+    if (!favorites.length) {
+      setFavProps([])
+      setLoading(false)
+      return
     }
+    
+    setLoading(true)
 
     try {
-      if (favorites.length > 0) {
-        const { data, error } = await supabase
-          .from('properties')
-          .select('*')
-          .in('id', favorites)
-        
-        if (error) throw error
-        if (data) {
-          // preserve order based on favorites array
-          const ordered = favorites.map(id => data.find(p => p.id === id)).filter(Boolean)
-          setFavProps(ordered)
-        }
-      } else {
-        setFavProps([])
+      const { data, error } = await supabase
+        .from('properties')
+        .select(`*, profiles!properties_landlord_id_fkey(*)`)
+        .in('id', favorites)
+      
+      if (error) throw error
+      if (data) {
+        // preserve order based on favorites array
+        const ordered = favorites.map(id => data.find(p => p.id === id)).filter(Boolean)
+        setFavProps(ordered)
       }
     } catch (err) {
       console.error('Error loading saved properties:', err)
@@ -51,7 +44,13 @@ export const SavedProperties = () => {
     } finally {
       setLoading(false)
     }
-  }
+  }, [favorites, user])
+
+  useEffect(() => {
+    if (user) {
+      loadProperties()
+    }
+  }, [user, loadProperties])
 
   return (
     <div className="pt-24 pb-20 bg-gray-50 min-h-screen">
@@ -81,14 +80,14 @@ export const SavedProperties = () => {
           <div className="space-y-4">
             {[1, 2, 3, 4].map(i => (
               <div key={i} className="bg-white p-2 rounded-2xl border border-gray-100 flex gap-4">
-                 <Skeleton className="w-32 h-32 sm:w-44 sm:h-44 rounded-xl flex-shrink-0" />
+                 <Skeleton variant="card" className="w-32 h-32 sm:w-44 sm:h-44 rounded-xl flex-shrink-0" />
                  <div className="flex-1 py-2 space-y-3">
-                    <Skeleton className="h-4 w-1/4" />
-                    <Skeleton className="h-6 w-3/4" />
-                    <Skeleton className="h-4 w-1/2" />
+                    <Skeleton variant="text" className="h-4 w-1/4" />
+                    <Skeleton variant="text" className="h-6 w-3/4" />
+                    <Skeleton variant="text" className="h-4 w-1/2" />
                     <div className="mt-auto flex justify-between pt-4">
-                       <Skeleton className="h-8 w-24" />
-                       <Skeleton className="h-8 w-16" />
+                       <Skeleton variant="text" className="h-8 w-24" />
+                       <Skeleton variant="text" className="h-8 w-16" />
                     </div>
                  </div>
               </div>
