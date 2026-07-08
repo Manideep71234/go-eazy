@@ -220,6 +220,9 @@ export const useProperties = () => {
       const { data: { publicUrl } } = supabase.storage.from('property-images').getPublicUrl(path)
       imageUrls.push(publicUrl)
     }
+    // NOTE: verification_score and verification_status are automatically calculated
+    // and enforced by a Postgres trigger (calculate_property_verification) on the server side.
+    // Client-side previews in the UI are purely cosmetic.
     const { data, error } = await supabase.from('properties').insert({ ...propertyData, landlord_id: user.id, images: imageUrls, views: 0 }).select().maybeSingle()
     if (error) throw error
     return data
@@ -237,6 +240,8 @@ export const useProperties = () => {
         imageUrls.push(publicUrl)
       }
     }
+    // NOTE: Any attempt to spoof verification_status or verification_score here will be
+    // automatically overwritten by the Postgres trigger, UNLESS the user is an admin.
     const { data, error } = await supabase.from('properties').update({ ...updates, images: imageUrls }).eq('id', id).eq('landlord_id', user.id).select().maybeSingle()
     if (error) throw error
     return data
@@ -267,7 +272,7 @@ export const useProperties = () => {
       } else {
         await supabase.from('favorites').insert({ user_id: user.id, property_id: propertyId })
       }
-    } catch (err) {
+    } catch {
       dispatch(toggleFav(propertyId))
     }
   }
@@ -278,7 +283,7 @@ export const useProperties = () => {
       const seventyTwoHoursAgo = new Date(Date.now() - 72 * 60 * 60 * 1000).toISOString()
       const { data } = await supabase.from('recently_viewed').select('property_id').eq('user_id', user.id).gte('viewed_at', seventyTwoHoursAgo).order('viewed_at', { ascending: false }).limit(20)
       dispatch(setRecentlyViewed(data?.map(r => r.property_id) || []))
-    } catch {}
+    } catch(e) { console.error('Recently viewed fetch failed:', e) }
   }, [user, dispatch])
 
   const getLandlordProperties = async () => {

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useState, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Plus, Home, Eye, Edit, Trash2, ArrowRight, ArrowLeft, List as ListIcon, Calendar, Check, X } from 'lucide-react'
 import { useAuth } from '../hooks/useAuth'
@@ -6,7 +6,7 @@ import { useProperties } from '../hooks/useProperties'
 import { Button } from '../components/ui/Button'
 import { Badge, TypeBadge } from '../components/ui/Badge'
 import { PropertyCard } from '../components/property/PropertyCard'
-import { formatPriceShort, cn } from '../utils/helpers'
+import { formatPriceShort } from '../utils/helpers'
 import toast from 'react-hot-toast'
 import { Skeleton } from '../components/ui/Skeleton'
 import { supabase } from '../lib/supabase'
@@ -23,14 +23,7 @@ export const LandlordDashboard = () => {
   const [loadingVisits, setLoadingVisits] = useState(true)
   const [actioningVisitId, setActioningVisitId] = useState(null)
 
-  useEffect(() => {
-    if (user) {
-      loadProperties()
-      loadSiteVisits()
-    }
-  }, [user])
-
-  const loadProperties = async () => {
+  const loadProperties = useCallback(async () => {
     try {
       const data = await getLandlordProperties()
       setProperties(data)
@@ -40,22 +33,9 @@ export const LandlordDashboard = () => {
     } finally {
       setLoading(false)
     }
-  }
+  }, [getLandlordProperties])
 
-  const handleDelete = async (id) => {
-    if (!window.confirm('Are you sure you want to delete this listing?')) return
-    const toastId = toast.loading('Deleting property...')
-    try {
-      await deleteProperty(id)
-      setProperties(prev => prev.filter(p => p.id !== id))
-      toast.success('Property deleted permanently', { id: toastId })
-    } catch (err) {
-      console.error('Delete failed:', err)
-      toast.error(err.message || 'Failed to delete property', { id: toastId })
-    }
-  }
-
-  const loadSiteVisits = async () => {
+  const loadSiteVisits = useCallback(async () => {
     try {
       const { data, error } = await supabase
         .from('site_visits')
@@ -74,6 +54,26 @@ export const LandlordDashboard = () => {
       console.error('Failed to load visits:', err)
     } finally {
       setLoadingVisits(false)
+    }
+  }, [user])
+
+  useEffect(() => {
+    if (user) {
+      loadProperties()
+      loadSiteVisits()
+    }
+  }, [user, loadProperties, loadSiteVisits])
+
+  const handleDelete = async (id) => {
+    if (!window.confirm('Are you sure you want to delete this listing?')) return
+    const toastId = toast.loading('Deleting property...')
+    try {
+      await deleteProperty(id)
+      setProperties(prev => prev.filter(p => p.id !== id))
+      toast.success('Property deleted permanently', { id: toastId })
+    } catch (err) {
+      console.error('Delete failed:', err)
+      toast.error(err.message || 'Failed to delete property', { id: toastId })
     }
   }
 
