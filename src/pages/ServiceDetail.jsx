@@ -15,7 +15,7 @@ import 'swiper/css/pagination'
 import 'swiper/css/navigation'
 import { useServices } from '../hooks/useServices'
 import { Button } from '../components/ui/Button'
-import { Skeleton } from '../components/ui/Skeleton'
+import { Skeleton, SharedDetailSkeleton } from '../components/ui/Skeleton'
 import { openAuthModal } from '../store/authSlice'
 import toast from 'react-hot-toast'
 import { LocationViewer } from '../components/map/LocationViewer'
@@ -52,8 +52,7 @@ export const ServiceDetail = () => {
   const { user, profile } = useSelector(s => s.auth)
 
   const { 
-    currentService, reviews, reviewsLoading, 
-    fetchServiceById, fetchReviews, submitReview, deleteReview,
+    currentService, reviews, fetchServiceById, fetchReviews, submitReview, deleteReview,
     fetchServiceGatedData 
   } = useServices()
   const { t } = useTranslation()

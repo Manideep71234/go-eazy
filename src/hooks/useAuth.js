@@ -19,6 +19,7 @@ export const useAuth = () => {
     })
 
     // Listen for auth changes
+     
     const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
 
       
@@ -33,6 +34,7 @@ export const useAuth = () => {
     })
 
     return () => subscription.unsubscribe()
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- dispatch is stable from context; fetchProfile intentionally runs only on mount/auth change
   }, [])
 
   const fetchProfile = async (userId) => {
