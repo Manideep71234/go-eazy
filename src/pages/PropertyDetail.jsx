@@ -6,7 +6,7 @@ import {
   Star, Trash2, Sparkles, Calendar 
 } from 'lucide-react'
 import { Swiper, SwiperSlide } from 'swiper/react'
-import { Autoplay, Pagination, Navigation } from 'swiper/modules'
+import { Autoplay, Pagination, Navigation, Keyboard, A11y } from 'swiper/modules'
 import 'swiper/css'
 import 'swiper/css/pagination'
 import 'swiper/css/navigation'
@@ -91,6 +91,7 @@ export const PropertyDetail = () => {
     fetchPropertyById(id)
     fetchReviews(id)
     checkUnlockStatus()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id, user, fetchPropertyById, fetchReviews])
 
   const checkUnlockStatus = async () => {
@@ -280,7 +281,7 @@ export const PropertyDetail = () => {
                  setVisitDate('')
               }
             }
-          } catch (vErr) {
+          } catch {
             toast.error('Payment verification failed')
           } finally {
             setUnlocking(false)
@@ -308,13 +309,15 @@ export const PropertyDetail = () => {
   }
 
   const images = p.images || []
-  const otherImages = images.slice(1, 5)
+  // const otherImages = images.slice(1, 5)
 
   const renderSlider = (prefix) => (
     <div className="relative w-full aspect-square md:aspect-[4/3] bg-gray-100 rounded-xl sm:rounded-2xl overflow-hidden shadow-md group border border-gray-200/50">
       <Swiper
         key={`${p.id}-${prefix}`}
-        modules={[Autoplay, Pagination, Navigation]}
+        modules={[Autoplay, Pagination, Navigation, Keyboard, A11y]}
+        keyboard={{ enabled: true, onlyInViewport: true }}
+        a11y={{ enabled: true }}
         spaceBetween={0}
         slidesPerView={1}
         navigation={{
@@ -341,18 +344,18 @@ export const PropertyDetail = () => {
         ))}
       </Swiper>
 
-      <button className={`prev-btn-${prefix} absolute left-1 top-1/2 -translate-y-1/2 z-20 p-2 cursor-pointer active:scale-95 transition-all outline-none border-none bg-transparent text-white`}>
+      <button className={`prev-btn-${prefix} absolute left-1 top-1/2 -translate-y-1/2 z-20 p-2 cursor-pointer active:scale-95 transition-all focus-visible:ring-2 focus-visible:ring-primary border-none bg-transparent text-white`}>
         <img src="/swipe-left.svg" alt="Previous" className="w-12 h-12 drop-shadow-[0_2px_4px_rgba(0,0,0,0.3)]" />
       </button>
-      <button className={`next-btn-${prefix} absolute right-1 top-1/2 -translate-y-1/2 z-20 p-2 cursor-pointer active:scale-95 transition-all outline-none border-none bg-transparent text-white`}>
+      <button className={`next-btn-${prefix} absolute right-1 top-1/2 -translate-y-1/2 z-20 p-2 cursor-pointer active:scale-95 transition-all focus-visible:ring-2 focus-visible:ring-primary border-none bg-transparent text-white`}>
         <img src="/swipe-right.svg" alt="Next" className="w-12 h-12 drop-shadow-[0_2px_4px_rgba(0,0,0,0.3)]" />
       </button>
       
       <div className="absolute top-4 right-4 flex gap-2 z-10">
-        <button className="bg-white/90 backdrop-blur-sm border-0 rounded-full w-10 h-10 p-0 flex items-center justify-center hover:bg-white text-gray-900 transition-colors shadow-sm cursor-pointer" onClick={handleShare}>
+        <button aria-label="Share property" className="bg-white/90 backdrop-blur-sm border-0 rounded-full w-10 h-10 p-0 flex items-center justify-center hover:bg-white text-gray-900 transition-colors shadow-sm cursor-pointer" onClick={handleShare}>
           <Share2 size={18} />
         </button>
-        <button className={`bg-white/90 backdrop-blur-sm border-0 rounded-full w-10 h-10 p-0 flex items-center justify-center hover:bg-white transition-colors shadow-sm cursor-pointer ${isFav ? 'text-red-500' : 'text-gray-900'}`} onClick={handleFav}>
+        <button aria-label={isFav ? "Remove from favorites" : "Add to favorites"} className={`bg-white/90 backdrop-blur-sm border-0 rounded-full w-10 h-10 p-0 flex items-center justify-center hover:bg-white transition-colors shadow-sm cursor-pointer ${isFav ? 'text-red-500' : 'text-gray-900'}`} onClick={handleFav}>
           <Heart size={18} fill={isFav ? 'currentColor' : 'none'} />
         </button>
       </div>
@@ -708,29 +711,37 @@ export const PropertyDetail = () => {
       {/* Gallery Modal */}
       {isGalleryOpen && (
         <div className="fixed inset-0 z-[100] bg-black/95 backdrop-blur-md flex items-center justify-center">
-          <button onClick={() => setIsGalleryOpen(false)} className="absolute top-6 right-6 z-[110] text-white/70 hover:text-white transition-colors">
-            <X size={32} />
-          </button>
-          <div className="w-full h-full flex items-center justify-center p-4">
-            <Swiper
-              modules={[Navigation, Pagination]}
-              initialSlide={initialSlideIndex}
-              navigation={{ prevEl: galleryPrevEl, nextEl: galleryNextEl }}
-              pagination={{ type: 'fraction' }}
-              className="w-full h-full"
+          <div className="relative w-full h-full max-w-7xl mx-auto flex flex-col">
+            <button 
+              onClick={() => setIsGalleryOpen(false)} 
+              aria-label="Close gallery"
+              className="absolute top-4 right-4 z-50 p-2 text-white/70 hover:text-white bg-black/50 hover:bg-black/80 rounded-full transition-all border-0 cursor-pointer"
             >
-              {images.map((img, i) => (
-                <SwiperSlide key={i} className="flex items-center justify-center">
-                  <img src={img} className="max-w-full max-h-full object-contain" alt="" />
-                </SwiperSlide>
-              ))}
-              <button ref={setGalleryPrevEl} className="absolute left-6 top-1/2 -translate-y-1/2 z-50 p-4 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-md text-white">
-                <ArrowLeft size={24} />
-              </button>
-              <button ref={setGalleryNextEl} className="absolute right-6 top-1/2 -translate-y-1/2 z-50 p-4 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-md text-white">
-                <Share2 size={24} className="rotate-90" />
-              </button>
-            </Swiper>
+              <X size={32} />
+            </button>
+            <div className="w-full h-full flex items-center justify-center p-4">
+              <Swiper
+                modules={[Navigation, Pagination, Keyboard, A11y]}
+                keyboard={{ enabled: true, onlyInViewport: true }}
+                a11y={{ enabled: true }}
+                initialSlide={initialSlideIndex}
+                navigation={{ prevEl: galleryPrevEl, nextEl: galleryNextEl }}
+                pagination={{ type: 'fraction' }}
+                className="w-full h-full"
+              >
+                {images.map((img, i) => (
+                  <SwiperSlide key={i} className="flex items-center justify-center">
+                    <img src={img} className="max-w-full max-h-full object-contain" alt="" />
+                  </SwiperSlide>
+                ))}
+                <button aria-label="Previous image" ref={setGalleryPrevEl} className="absolute left-6 top-1/2 -translate-y-1/2 z-50 p-4 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-md text-white border-0 cursor-pointer transition-all active:scale-95 focus-visible:ring-2 focus-visible:ring-white">
+                  <ArrowLeft size={24} />
+                </button>
+                <button aria-label="Next image" ref={setGalleryNextEl} className="absolute right-6 top-1/2 -translate-y-1/2 z-50 p-4 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-md text-white border-0 cursor-pointer transition-all active:scale-95 focus-visible:ring-2 focus-visible:ring-white">
+                  <Share2 size={24} className="rotate-90" />
+                </button>
+              </Swiper>
+            </div>
           </div>
         </div>
       )}

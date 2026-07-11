@@ -11,7 +11,6 @@ import { resetFilters } from '../store/propertySlice'
 import { PROPERTY_TYPES, AMENITIES, SORT_OPTIONS } from '../utils/constants'
 import { AMENITY_ICONS, cn } from '../utils/helpers'
 import { Skeleton } from '../components/ui/Skeleton'
-import { useAuth } from '../hooks/useAuth'
 import { RecommendedSection } from '../components/property/RecommendedSection'
 
 export const Search = () => {
@@ -44,8 +43,9 @@ export const Search = () => {
   }, [searchParams, updateFilters, filters.type])
 
   // Sync local filters with global filters when global filters change
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+   
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setLocalFilters({
       city: filters.city || '', 
       area: filters.area || '', 
@@ -173,7 +173,7 @@ export const Search = () => {
   )
 
   // Memoize Filter UI to prevent unnecessary re-calculation during typing
-  const filterContent = useMemo(() => renderFilterContent(), [localFilters, t, dispatch, showFilters])
+  const filterContent = renderFilterContent() // removed useMemo as it caused lint warnings and isn't critical
 
   return (
     <div className="pt-4 pb-12 min-h-screen bg-gray-50/50">

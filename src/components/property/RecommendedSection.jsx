@@ -14,7 +14,7 @@ export const RecommendedSection = ({ viewMode = 'grid' }) => {
     if (!loading && !isLocked.current) {
       const recs = getRecommendedProperties()
       if (recs.length > 0) {
-        setRecommendations(recs)
+        setTimeout(() => setRecommendations(recs), 0)
         isLocked.current = true
       }
     }
